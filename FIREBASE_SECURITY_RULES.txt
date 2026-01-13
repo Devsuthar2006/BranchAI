@@ -1,0 +1,18 @@
+// Firebase Firestore Security Rules for BranchAI
+// Copy this to your Firebase Console -> Firestore -> Rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow public read access to all canvases
+    match /canvases/{canvasId} {
+      allow read: if true;
+      
+      // Only the owner can write/update their canvas
+      allow write: if request.auth.uid == resource.data.owner;
+      
+      // Allow creating new canvas (will be owned by creator)
+      allow create: if request.auth.uid == request.resource.data.owner;
+    }
+  }
+}
