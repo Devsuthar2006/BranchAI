@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { getUserCanvases, createNewCanvas, deleteCanvas } from "./cloud";
+import { loginWithGoogle, logout } from "./firebase";
 
-export default function Sidebar({ userId, currentCanvasId, onLoadCanvas, onNewCanvas, profileData }) {
+export default function Sidebar({ userId, currentCanvasId, onLoadCanvas, onNewCanvas, profileData, onAuthChange }) {
   const [canvases, setCanvases] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -427,6 +428,87 @@ export default function Sidebar({ userId, currentCanvasId, onLoadCanvas, onNewCa
                 LinkedIn
               </a>
             </div>
+          </div>
+        )}
+
+        {/* Authentication Section */}
+        {!userId && (
+          <div
+            style={{
+              padding: "16px",
+              borderTop: "1px solid rgba(0, 0, 0, 0.08)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <button
+              onClick={async () => {
+                const user = await loginWithGoogle();
+                if (user && onAuthChange) {
+                  onAuthChange(user);
+                }
+              }}
+              style={{
+                width: "100%",
+                background: "linear-gradient(135deg, #C9A961 0%, #B8956A 100%)",
+                border: "none",
+                color: "white",
+                padding: "12px 16px",
+                borderRadius: "8px",
+                cursor: "pointer",
+                fontSize: "14px",
+                fontWeight: "600",
+                transition: "all 0.2s",
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.transform = "scale(1.02)";
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.transform = "scale(1)";
+              }}
+            >
+              🔐 Sign in with Google
+            </button>
+          </div>
+        )}
+
+        {/* Sign Out Button */}
+        {userId && (
+          <div
+            style={{
+              padding: "16px",
+              borderTop: "1px solid rgba(0, 0, 0, 0.08)",
+            }}
+          >
+            <button
+              onClick={async () => {
+                await logout();
+                if (onAuthChange) {
+                  onAuthChange(null);
+                }
+              }}
+              style={{
+                width: "100%",
+                background: "rgba(211, 47, 47, 0.08)",
+                border: "1px solid rgba(211, 47, 47, 0.2)",
+                color: "#d32f2f",
+                padding: "12px 16px",
+                borderRadius: "8px",
+                cursor: "pointer",
+                fontSize: "14px",
+                fontWeight: "600",
+                transition: "all 0.2s",
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.background = "rgba(211, 47, 47, 0.12)";
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.background = "rgba(211, 47, 47, 0.08)";
+              }}
+            >
+              ⎋ Sign Out
+            </button>
           </div>
         )}
       </div>

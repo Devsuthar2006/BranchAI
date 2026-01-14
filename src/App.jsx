@@ -10,7 +10,7 @@ import ReactFlow, {
 import "reactflow/dist/style.css";
 import ChatNode from "./ChatNode";
 import Sidebar from "./Sidebar";
-import { login, auth } from "./firebase";
+import { onAuthChange } from "./firebase";
 import { saveCanvas, loadCanvas, createNewCanvas } from "./cloud";
 import { exportCanvasToPDF, exportConversationsToPDF } from "./pdfExport";
 
@@ -49,27 +49,26 @@ export default function App() {
 
   // Initialize Firebase and load canvas
   useEffect(() => {
-    // Login and get userId
-    login().then((uid) => {
-      setUserId(uid);
-      // Get current user info
-      const user = auth.currentUser;
+    // Listen for auth state changes
+    const unsubscribe = onAuthChange((user) => {
       if (user) {
+        setUserId(user.uid);
         setProfileData({
-          email: user.email || uid,
+          email: user.email || "User",
           displayName: user.displayName || "User",
           photoURL: user.photoURL || null,
         });
       } else {
-        setProfileData({
-          email: uid,
-          displayName: "User",
-          photoURL: null,
-        });
+        setUserId(null);
+        setProfileData(null);
       }
     });
 
-    // Load canvas from cloud if canvasId in URL
+    return () => unsubscribe();
+  }, []);
+
+  // Load canvas from cloud if canvasId in URL
+  useEffect(() => {
     if (canvasId) {
       loadCanvas(canvasId).then((data) => {
         if (data) {
@@ -263,15 +262,26 @@ export default function App() {
   return (
     <div style={{ width: "100vw", height: "100vh", position: "relative" }}>
       {/* Sidebar Navigation */}
-      {userId && (
-        <Sidebar 
-          userId={userId} 
-          currentCanvasId={canvasId}
-          onLoadCanvas={handleLoadCanvas}
-          onNewCanvas={handleNewCanvas}
-          profileData={profileData}
-        />
-      )}
+      <Sidebar 
+        userId={userId} 
+        currentCanvasId={canvasId}
+        onLoadCanvas={handleLoadCanvas}
+        onNewCanvas={handleNewCanvas}
+        profileData={profileData}
+        onAuthChange={(user) => {
+          if (user) {
+            setUserId(user.uid);
+            setProfileData({
+              email: user.email || "User",
+              displayName: user.displayName || "User",
+              photoURL: user.photoURL || null,
+            });
+          } else {
+            setUserId(null);
+            setProfileData(null);
+          }
+        }}
+      />
 
       {/* Save to Cloud Button */}
       <div style={{ position: "absolute", top: "20px", right: "20px", zIndex: 20, display: "flex", gap: "10px" }}>
